@@ -1,159 +1,213 @@
+/* Page d'etat : design du portail Sentro (Gabriel, 30 nov. 2026). Couleurs et
+   mesures reprises des variables --nd-* et des classes .nd-* du portail
+   (Sentro-App, src/app/globals.css) : fond gris pale, cartes blanches sans
+   bordure (coins 20 px, 18 px au telephone), boutons pilule, pastilles. */
+@font-face {
+  font-family: Inter;
+  src: url("polices/inter.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
-  --fond: #f5f5f5;
-  --fond-carte: #ffffff;
-  --texte: #111111;
-  --texte-2: #4a4a4a;
-  --texte-3: #767676;
-  --bordure: #e4e4e4;
-  --accent: #111111;
-  --vert: #3f9b4b;
-  --vert-doux: #e6f4e8;
-  --jaune: #d99a1b;
-  --jaune-doux: #fdf3df;
-  --rouge: #c8372d;
-  --rouge-doux: #fbe7e5;
-  --bleu: #2f6fcf;
-  --bleu-doux: #e7effc;
-  --gris-barre: #e0e0e0;
-  --ombre: 0 1px 2px rgba(20, 24, 16, 0.06), 0 4px 16px rgba(20, 24, 16, 0.04);
+  --fond: #f5f6fa;
+  --carte: #ffffff;
+  --texte: #1b2133;
+  --titre: #10141f;
+  --texte-2: #5f667a;
+  --texte-nav: #343b4d;
+  --zero: #b3b8c6;
+  --ligne: #eceef3;
+  --ligne-forte: #dde0e8;
+  --survol: #f1f3f7;
+  --ombre: 0 1px 2px rgba(27,33,51,.04), 0 6px 20px rgba(27,33,51,.05);
+  --rouge: #e03a2c;  --rouge-fond: #fdecea;
+  --orange: #c2620a; --orange-fond: #fff1dd;
+  --bleu: #2f66e0;   --bleu-fond: #e6eefe;
+  --vert: #158a45;   --vert-fond: #e4f6ea;
+  --gris: #5a6274;   --gris-fond: #f1f2f6;
+  /* Barres : vert un peu plus clair que le texte vert, lisible en petit. */
+  --barre-vert: #2fa760;
+  --barre-orange: #e8901e;
+  --barre-rouge: #e03a2c;
+  --barre-bleu: #2f66e0;
+  --barre-vide: #e3e6ed;
+  --lien: #334155;
+  --duree: .2s;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --fond: #0e0e0e;
-    --fond-carte: #191919;
-    --texte: #f2f2f2;
-    --texte-2: #c4c4c4;
-    --texte-3: #8e8e8e;
-    --bordure: #2a2a2a;
-    --accent: #f2f2f2;
-    --vert: #4fbf5f;
-    --vert-doux: rgba(79, 191, 95, 0.14);
-    --jaune: #e7b03d;
-    --jaune-doux: rgba(231, 176, 61, 0.14);
-    --rouge: #ef5b4f;
-    --rouge-doux: rgba(239, 91, 79, 0.15);
-    --bleu: #6aa0f2;
-    --bleu-doux: rgba(106, 160, 242, 0.14);
-    --gris-barre: #2c2c2c;
-    --ombre: none;
+    --fond: #15171c;
+    --carte: #20242c;
+    --texte: #f3f4f6;
+    --titre: #ffffff;
+    --texte-2: #c2c7d0;
+    --texte-nav: #c2c7d0;
+    --zero: #5d6472;
+    --ligne: rgba(255,255,255,.08);
+    --ligne-forte: rgba(255,255,255,.14);
+    --survol: rgba(255,255,255,.06);
+    --ombre: 0 1px 2px rgba(0,0,0,.30), 0 6px 20px rgba(0,0,0,.20);
+    --rouge: #f87171;  --rouge-fond: rgba(248,113,113,.14);
+    --orange: #fb923c; --orange-fond: rgba(251,146,60,.14);
+    --bleu: #60a5fa;   --bleu-fond: rgba(96,165,250,.14);
+    --vert: #4ade80;   --vert-fond: rgba(74,222,128,.13);
+    --gris: #a3aab8;   --gris-fond: rgba(255,255,255,.07);
+    --barre-vert: #34b86a;
+    --barre-orange: #f59e42;
+    --barre-rouge: #f26b5e;
+    --barre-bleu: #5b93f0;
+    --barre-vide: rgba(255,255,255,.12);
+    --lien: #e2e8f0;
   }
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 
 body {
   margin: 0;
   background: var(--fond);
   color: var(--texte);
   font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-  font-size: 15px;
-  line-height: 1.5;
+  font-size: 14px;
+  line-height: 1.45;
   -webkit-font-smoothing: antialiased;
+  overflow-wrap: break-word;
 }
 
-.conteneur { width: 100%; max-width: 860px; margin: 0 auto; padding: 0 16px; }
+p { margin: 0; }
+h1, h2, h3 { margin: 0; }
 
-.entete { border-bottom: 1px solid var(--bordure); background: var(--fond-carte); }
-.entete-contenu { display: flex; align-items: center; justify-content: space-between; height: 64px; }
-.marque { display: inline-flex; align-items: center; gap: 10px; color: var(--accent); text-decoration: none; font-weight: 700; font-size: 18px; letter-spacing: -0.01em; }
-.marque span { color: var(--texte); }
-.bouclier { width: 26px; height: 28px; }
-.sous-titre { color: var(--texte-3); font-size: 14px; font-weight: 500; }
-.entete-droite { display: flex; align-items: center; gap: 16px; }
-.langue { color: var(--texte-2); font-size: 13px; font-weight: 600; text-decoration: none; padding: 6px 10px; border: 1px solid var(--bordure); border-radius: 8px; }
-.langue:hover { color: var(--texte); border-color: var(--texte-3); }
-.langue:focus-visible { outline: 2px solid var(--bleu); outline-offset: 2px; }
+.conteneur { width: 100%; max-width: 820px; margin: 0 auto; padding: 0 16px; }
 
-main.conteneur { padding-top: 28px; padding-bottom: 8px; display: grid; gap: 20px; }
+/* En-tete : bande blanche, logo Groupe Sentro et bouton de langue. */
+.entete { background: var(--carte); border-bottom: 1px solid var(--ligne); }
+.entete-contenu { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 64px; }
+.marque { display: inline-flex; border-radius: 8px; }
+.marque img { display: block; height: 26px; width: auto; }
+.marque:focus-visible { outline: 2px solid var(--bleu); outline-offset: 4px; }
 
-.global { display: flex; align-items: center; gap: 14px; padding: 18px 20px; border-radius: 14px; background: var(--fond-carte); border: 1px solid var(--bordure); box-shadow: var(--ombre); }
-.global .pastille { position: relative; width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0; background: var(--texte-3); }
-.global .pastille::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: inherit; opacity: 0; }
-.global--operationnel .pastille::after, .global--degrade .pastille::after, .global--panne .pastille::after, .global--maintenance .pastille::after { animation: pouls 2s ease-out infinite; }
-.global-maj.vient-de-changer { animation: eclat 1.2s ease-out; }
-@keyframes pouls { 0% { transform: scale(1); opacity: 0.55; } 100% { transform: scale(2.8); opacity: 0; } }
-@keyframes eclat { 0% { color: var(--texte); } 100% { color: var(--texte-2); } }
-@media (prefers-reduced-motion: reduce) { .global .pastille::after, .global-maj.vient-de-changer { animation: none; } }
-.global-titre { margin: 0; font-size: 18px; font-weight: 650; letter-spacing: -0.01em; }
-.global-maj { margin: 2px 0 0; font-size: 13px; color: var(--texte-2); }
-.global--operationnel .pastille { background: var(--vert); }
-.global--degrade { border-left: 4px solid var(--jaune); }
-.global--degrade .pastille { background: var(--jaune); }
-.global--panne { border-left: 4px solid var(--rouge); }
-.global--panne .pastille { background: var(--rouge); }
-.global--maintenance { border-left: 4px solid var(--bleu); }
-.global--maintenance .pastille { background: var(--bleu); }
+/* Boutons pilule du portail (.nd-btn, .nd-btn-petit). */
+.bouton { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 42px; padding: 8px 18px; border-radius: 999px; font: inherit; font-size: 14px; font-weight: 600; line-height: 1.25; text-decoration: none; border: 1.5px solid var(--ligne-forte); background: var(--carte); color: var(--texte-nav); cursor: pointer; transition: background var(--duree) ease, border-color var(--duree) ease; }
+.bouton:hover { background: var(--survol); border-color: var(--zero); }
+.bouton:focus-visible { outline: 2px solid var(--bleu); outline-offset: 2px; }
+.bouton-petit { min-height: 34px; padding: 5px 13px; font-size: 13px; }
 
-.incidents { display: grid; gap: 12px; }
-.incident { background: var(--fond-carte); border: 1px solid var(--bordure); border-left: 4px solid var(--rouge); border-radius: 12px; padding: 16px 18px; box-shadow: var(--ombre); }
-.incident--maintenance { border-left-color: var(--bleu); }
-.incident-etiquette { display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--rouge); margin-bottom: 4px; }
-.incident--maintenance .incident-etiquette { color: var(--bleu); }
-.incident h3 { margin: 0 0 6px; font-size: 16px; font-weight: 650; }
-.incident p { margin: 0 0 6px; color: var(--texte-2); white-space: pre-line; }
-.incident .quand { font-size: 12px; color: var(--texte-3); }
-.incident ul { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; border-top: 1px solid var(--bordure); padding-top: 10px; }
-.incident li { font-size: 14px; color: var(--texte-2); white-space: pre-line; }
-.incident li time { display: block; font-size: 12px; color: var(--texte-3); }
+.page { padding-top: 24px; padding-bottom: 8px; display: grid; gap: 16px; }
+.titre-page { font-size: 24px; line-height: 1.2; font-weight: 700; letter-spacing: -.015em; color: var(--titre); }
+.legende { margin-top: 4px; }
+.t2 { font-size: 13px; line-height: 1.45; color: var(--texte-2); }
+.t3 { font-size: 12.5px; line-height: 1.4; color: var(--texte-2); }
 
-.carte { background: var(--fond-carte); border: 1px solid var(--bordure); border-radius: 14px; box-shadow: var(--ombre); overflow: hidden; }
-.carte-entete { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--bordure); }
-.carte-entete h2 { margin: 0; font-size: 15px; font-weight: 650; }
-.legende { margin: 0; font-size: 12px; color: var(--texte-3); }
+/* Cartes blanches arrondies, sans bordure. */
+.carte { background: var(--carte); border-radius: 18px; box-shadow: var(--ombre); padding: 16px; min-width: 0; }
+.carte-titre { font-size: 17px; line-height: 1.3; font-weight: 700; letter-spacing: -.01em; color: var(--titre); margin-bottom: 4px; }
 
-.composants { list-style: none; margin: 0; padding: 0; }
-.composant { padding: 16px 20px; border-bottom: 1px solid var(--bordure); }
-.composant:last-child { border-bottom: none; }
-.composant-ligne { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
-.composant-nom { font-weight: 600; }
-.statut { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; white-space: nowrap; }
-.statut::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
-.statut--operationnel { color: var(--vert); }
-.statut--degrade { color: var(--jaune); }
-.statut--panne { color: var(--rouge); }
-.statut--inconnu { color: var(--texte-3); }
-.statut--maintenance { color: var(--bleu); }
+/* Icone dans un carre arrondi pastel (.nd-icone, .nd-icone-grande). */
+.icone { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; flex: none; background: var(--gris-fond); color: var(--gris); }
+.icone svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.icone-grande { width: 44px; height: 44px; border-radius: 14px; }
+.icone-grande svg { width: 22px; height: 22px; }
 
-.barres { display: flex; gap: 2px; height: 34px; align-items: stretch; }
-.barre { flex: 1; min-width: 2px; border-radius: 2px; background: var(--gris-barre); position: relative; }
-.barre--operationnel { background: var(--vert); }
-.barre--degrade { background: var(--jaune); }
-.barre--panne { background: var(--rouge); }
-.barre--maintenance { background: var(--bleu); }
-.barre:hover, .barre:focus-visible { opacity: 0.75; outline: none; }
+/* Etat global. */
+.global { display: flex; align-items: center; gap: 14px; }
+.global-texte { min-width: 0; }
+.global-titre { font-size: 17px; line-height: 1.3; font-weight: 700; letter-spacing: -.01em; color: var(--titre); }
+.global-maj { margin-top: 2px; }
+.global--operationnel .icone { background: var(--vert-fond); color: var(--vert); }
+.global--degrade .icone { background: var(--orange-fond); color: var(--orange); }
+.global--panne .icone { background: var(--rouge-fond); color: var(--rouge); }
+.global--maintenance .icone { background: var(--bleu-fond); color: var(--bleu); }
+#global-maj.vient-de-changer { animation: eclat 1.2s ease-out; }
+@keyframes eclat { 0% { color: var(--titre); } 100% { color: var(--texte-2); } }
+@media (prefers-reduced-motion: reduce) { #global-maj.vient-de-changer { animation: none; } }
 
-.composant-pied { display: flex; justify-content: space-between; margin-top: 6px; font-size: 12px; color: var(--texte-3); }
-.composant-pied .dispo { color: var(--texte-2); font-weight: 600; }
+/* Pastilles de statut (.nd-pastille). */
+.pastille { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 2px 10px; font-size: 12px; font-weight: 600; line-height: 1.5; white-space: nowrap; background: var(--gris-fond); color: var(--gris); }
+.pastille::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.pastille--operationnel, .pastille--resolu { background: var(--vert-fond); color: var(--vert); }
+.pastille--degrade { background: var(--orange-fond); color: var(--orange); }
+.pastille--panne, .pastille--incident { background: var(--rouge-fond); color: var(--rouge); }
+.pastille--maintenance { background: var(--bleu-fond); color: var(--bleu); }
 
-.bulle { position: fixed; z-index: 10; pointer-events: none; background: var(--texte); color: var(--fond-carte); font-size: 12px; line-height: 1.4; padding: 6px 9px; border-radius: 8px; white-space: nowrap; transform: translate(-50%, calc(-100% - 8px)); }
+/* Groupes de services : une carte par groupe. */
+.groupes { display: grid; gap: 16px; }
+.services { list-style: none; margin: 0; padding: 0; }
+.service { padding: 14px 0; border-top: 1px solid var(--ligne); }
+.service:first-child { border-top-color: transparent; padding-top: 8px; }
+.service:last-child { padding-bottom: 2px; }
+.carte--seule .service:first-child { padding-top: 0; }
+.service-ligne { display: flex; align-items: center; gap: 12px; }
+.service-nom { flex: 1; min-width: 0; }
+.service-titre { display: block; font-size: 14px; line-height: 1.4; font-weight: 600; color: var(--titre); }
+.service-temps { display: block; margin-top: 1px; font-variant-numeric: tabular-nums; }
+
+.barres { display: flex; gap: 2px; height: 32px; margin-top: 10px; }
+.barre { flex: 1; min-width: 1px; border-radius: 3px; background: var(--barre-vide); transition: opacity var(--duree) ease; }
+.barre--operationnel { background: var(--barre-vert); }
+.barre--degrade { background: var(--barre-orange); }
+.barre--panne { background: var(--barre-rouge); }
+.barre--maintenance { background: var(--barre-bleu); }
+.barre:hover, .barre:focus-visible { opacity: .6; outline: none; }
+
+.service-pied { display: flex; justify-content: space-between; gap: 8px; margin-top: 6px; font-variant-numeric: tabular-nums; }
+.service-pied .dispo { color: var(--texte); font-weight: 600; text-align: center; }
+
+/* Info-bulle des barres ([data-infobulle] du portail). */
+.bulle { position: fixed; z-index: 10; pointer-events: none; background: var(--titre); color: var(--carte); font-size: 12.5px; font-weight: 600; line-height: 1.35; padding: 6px 10px; border-radius: 9px; max-width: calc(100vw - 16px); white-space: normal; text-align: center; transform: translate(-50%, calc(-100% - 8px)); }
 .bulle[hidden] { display: none; }
 
+/* Incidents en cours et mises a jour epinglees. */
+.incidents { display: grid; gap: 16px; }
+.incident { display: grid; gap: 8px; }
+.incident--incident { box-shadow: var(--ombre), inset 4px 0 0 var(--rouge); }
+.incident--maintenance { box-shadow: var(--ombre), inset 4px 0 0 var(--bleu); }
+.incident--resolu { box-shadow: var(--ombre), inset 4px 0 0 var(--vert); }
+.incident h3 { font-size: 16px; line-height: 1.35; font-weight: 700; color: var(--titre); }
+.meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.incident > p { color: var(--texte); white-space: pre-line; }
+
+/* Ligne de temps des messages d'un incident. */
+.fil { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 0; }
+.fil li { position: relative; padding: 0 0 14px 22px; white-space: pre-line; color: var(--texte); }
+.fil li:last-child { padding-bottom: 0; }
+.fil li::before { content: ""; position: absolute; left: 3px; top: 6px; width: 9px; height: 9px; border-radius: 50%; background: var(--carte); border: 2px solid var(--zero); }
+.fil li::after { content: ""; position: absolute; left: 7px; top: 19px; bottom: 2px; width: 2px; border-radius: 2px; background: var(--ligne-forte); }
+.fil li:last-child::after { display: none; }
+.fil time { display: block; font-size: 12.5px; font-weight: 600; color: var(--texte-2); margin-bottom: 1px; }
+
+/* Incidents recents : une rangee par incident, ouvre ses messages. */
 .recents { list-style: none; margin: 0; padding: 0; }
-.recents li { padding: 14px 20px; border-bottom: 1px solid var(--bordure); }
-.recents li:last-child { border-bottom: none; }
-.recents .titre { font-weight: 600; }
-.recents .quand { display: block; font-size: 12px; color: var(--texte-3); margin-top: 2px; }
-.recent-bouton { all: unset; display: block; width: 100%; cursor: pointer; box-sizing: border-box; }
-.recent-bouton::after { content: attr(data-voir); display: inline-block; margin-top: 6px; font-size: 12px; font-weight: 600; color: var(--bleu); }
-.recent-bouton[aria-expanded="true"]::after { content: attr(data-masquer); }
-.recent-bouton:focus-visible { outline: 2px solid var(--bleu); outline-offset: 4px; border-radius: 6px; }
-.recent-details { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--bordure); display: grid; gap: 12px; }
-.recent-message p { margin: 0 0 6px; color: var(--texte-2); white-space: pre-line; }
-.recent-message ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.recents .recent-message li { padding: 0; border: none; font-size: 14px; color: var(--texte-2); white-space: pre-line; }
-.recent-message time, .recent-attente { display: block; font-size: 12px; color: var(--texte-3); }
+.recents > li { border-top: 1px solid var(--ligne); }
+.recents > li:first-child { border-top-color: transparent; }
+.recent-bouton { display: flex; align-items: flex-start; gap: 12px; width: calc(100% + 16px); margin: 0 -8px; padding: 12px 8px; border: 0; border-radius: 12px; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; transition: background var(--duree) ease; }
+.recent-bouton:hover { background: var(--survol); }
+.recent-bouton:focus-visible { outline: 2px solid var(--bleu); outline-offset: 0; }
+.recent-texte { flex: 1; min-width: 0; display: grid; gap: 5px; }
+.recent-titre { font-weight: 600; color: var(--titre); }
+.fleche { width: 16px; height: 16px; flex: none; margin-top: 2px; fill: none; stroke: var(--zero); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: rotate var(--duree) ease, stroke var(--duree) ease; }
+.recent-bouton:hover .fleche { stroke: var(--texte-2); }
+.recent-bouton[aria-expanded="true"] .fleche { rotate: 90deg; }
+.recent-details { padding: 4px 0 14px; display: grid; gap: 12px; }
+.recent-details[hidden] { display: none; }
+.recent-message { display: grid; gap: 10px; }
+.recent-message > p { white-space: pre-line; color: var(--texte); }
+.recent-attente { font-size: 13px; color: var(--texte-2); }
 
-.pied { padding-top: 18px; padding-bottom: 32px; color: var(--texte-3); font-size: 12px; text-align: center; }
+.pied { padding-top: 20px; padding-bottom: 32px; color: var(--texte-2); font-size: 12.5px; text-align: center; }
 
-@media (max-width: 640px) {
-  .barres { gap: 1px; }
-  .barre { min-width: 1px; }
-  .global-titre { font-size: 16px; }
-  .composant, .carte-entete, .recents li { padding-left: 16px; padding-right: 16px; }
-  .sous-titre { font-size: 13px; }
-  .entete-droite { gap: 10px; }
+@media (min-width: 760px) {
+  .page { padding-top: 36px; gap: 20px; }
+  .groupes, .incidents { gap: 20px; }
+  .titre-page { font-size: 26px; }
+  .carte { border-radius: 20px; padding: 20px 22px; }
+  .marque img { height: 28px; }
 }
-/* Mise a jour d'un incident resolu (explication, correctifs) : epinglee 7 jours. */
-.incident--resolu { border-left-color: var(--vert); }
-.incident--resolu .incident-etiquette { color: var(--vert); }
+
+@media (max-width: 480px) {
+  .barres { gap: 1px; height: 30px; }
+  .barre { border-radius: 2px; }
+}

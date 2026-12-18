@@ -21,12 +21,25 @@
     connexion: { fr: 'Connexion', en: 'Sign-in' },
     base: { fr: 'Base de données', en: 'Database' },
     courriels: { fr: 'Courriels', en: 'Email' },
-    notifications: { fr: 'Notifications', en: 'Notifications' },
+    notifications: { fr: 'Notifications web', en: 'Web notifications' },
     stockage: { fr: 'Stockage des fichiers', en: 'File storage' },
     sauvegardes: { fr: 'Sauvegardes', en: 'Backups' },
     restauration: { fr: 'Test de restauration', en: 'Restore test' },
     taches: { fr: 'Tâches planifiées', en: 'Scheduled tasks' },
+    notificationsApp: { fr: "Notifications de l'app", en: 'App notifications' },
+    textos: { fr: 'Textos', en: 'Text messages' },
   };
+  // Anciens noms encore presents dans les incidents publies.
+  const ANCIENS_NOMS = { Notifications: 'Notifications' };
+
+  // Groupes de la page (choix de Gabriel, 18 dec. 2026). Un groupe sans titre
+  // est une carte seule (Taches planifiees).
+  const GROUPES = [
+    { id: 'acces', fr: 'Accès', en: 'Access', composants: ['portail', 'connexion'] },
+    { id: 'donnees', fr: 'Données', en: 'Data', composants: ['base', 'stockage', 'sauvegardes', 'restauration'] },
+    { id: 'envois', fr: 'Envois', en: 'Messaging', composants: ['courriels', 'notifications', 'notificationsApp', 'textos'] },
+    { id: 'taches', fr: null, en: null, composants: ['taches'] },
+  ];
 
   const format = (code, options) => new Intl.DateTimeFormat(code, options);
 
@@ -71,9 +84,9 @@
       miseAJour: q => `Mise à jour · résolu le ${q}`,
       publie: q => `Publié le ${q}`,
       et: ' et ',
-      resoluEn: d => `résolu en ${d}`,
-      voir: 'Voir le message',
-      masquer: 'Masquer le message',
+      resolu: 'Résolu',
+      dureeTotale: d => `Durée ${d}`,
+      tempsReponse: ms => `Temps de réponse ${ms.toLocaleString('fr-CA')} ms`,
       messagesIndisponibles: 'Messages indisponibles pour le moment.',
       formats: {
         date: format('fr-CA', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }),
@@ -124,9 +137,9 @@
       miseAJour: q => `Update · resolved ${q}`,
       publie: q => `Posted ${q}`,
       et: ' and ',
-      resoluEn: d => `resolved in ${d}`,
-      voir: 'View message',
-      masquer: 'Hide message',
+      resolu: 'Resolved',
+      dureeTotale: d => `Lasted ${d}`,
+      tempsReponse: ms => `Response time ${ms.toLocaleString('en-CA')} ms`,
       messagesIndisponibles: 'Messages unavailable right now.',
       formats: {
         date: format('en-CA', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }),
@@ -181,7 +194,7 @@
   // Messages automatiques (verifier.mjs) -----------------------------------
   const HEURE = '(\\d{1,2})\\s*h\\s*(\\d{2})';
   const DUREE = '(\\d+\\s*min|\\d+\\s*h\\s*\\d{2})';
-  const NOMS_FR = Object.fromEntries(Object.values(COMPOSANTS).map(c => [c.fr, c.en]));
+  const NOMS_FR = { ...ANCIENS_NOMS, ...Object.fromEntries(Object.values(COMPOSANTS).map(c => [c.fr, c.en])) };
 
   // « 3:30 p.m. » termine deja la phrase : pas de second point.
   const finPhrase = t => (t.endsWith('.') ? t : `${t}.`);
@@ -228,7 +241,7 @@
   // Message en deux langues, pour verifier.mjs et les corrections.
   const bilingue = (fr, en) => `${fr}\n\n${SEPARATEUR}\n\n${en}`;
 
-  const api = { SEPARATEUR, FUSEAU, LANGUES, COMPOSANTS, TEXTES, choisirLangue, textes, dateLisible, quand, heure, pourcent, partie, traduireAuto, localiser, bilingue };
+  const api = { SEPARATEUR, FUSEAU, LANGUES, COMPOSANTS, GROUPES, TEXTES, choisirLangue, textes, dateLisible, quand, heure, pourcent, partie, traduireAuto, localiser, bilingue };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else racine.SentroLangue = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -5,8 +5,22 @@ const JOURS = 90;
 const FUSEAU = 'America/Toronto';
 // Perturbation minimale (minutes) pour colorer une journee en jaune.
 
-// Noms et textes : langue.js (un seul dictionnaire, francais et anglais).
-const COMPOSANTS = Object.keys(SentroLangue.COMPOSANTS);
+// Noms, groupes et textes : langue.js (un seul dictionnaire, francais et anglais).
+// Services ajoutes le 18 dec. 2026 (mesures par /api/statut du portail) :
+// affiches seulement une fois mesures (jamais une ligne « En attente » vide
+// avant le deploiement du portail).
+const NOUVEAUX = new Set(['notificationsApp', 'textos']);
+
+// Traces des icones du portail (Sentro-App, components/IconeNd.tsx).
+const ICONES = {
+  crochet: 'M5 12.5l4.5 4.5L19 7.5',
+  alerte: 'M12 3 2 20h20zM12 10v4M12 17h.01',
+  engrenage: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM4 12h2M18 12h2M12 4v2M12 18v2M6.3 6.3l1.4 1.4M16.3 16.3l1.4 1.4M6.3 17.7l1.4-1.4M16.3 7.7l1.4-1.4',
+  horloge: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2',
+  chevron: 'M9 5l7 7-7 7',
+};
+const ICONE_GLOBAL = { operationnel: 'crochet', degrade: 'alerte', panne: 'alerte', maintenance: 'engrenage', inconnu: 'horloge' };
+const CHEVRON = `<svg class="fleche" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONES.chevron}"/></svg>`;
 
 const $ = (id) => document.getElementById(id);
 
@@ -129,13 +143,16 @@ function afficherServices(etat, historique) {
 
   const maintenant = Date.now();
   const depuisCoupures = historique?.coupuresDepuis ? jourQuebec(new Date(historique.coupuresDepuis)) : null;
-  $('composants').innerHTML = COMPOSANTS.map(id => {
+  const mesure = id => ['operationnel', 'degrade', 'maintenance'].includes(etat?.composants?.[id]?.statut)
+    || Object.values(historique?.jours ?? {}).some(j => (j?.[id]?.operationnel ?? 0) + (j?.[id]?.degrade ?? 0) > 0);
+  const ligne = id => {
     const nom = SentroLangue.COMPOSANTS[id][langue];
-    const statut = etat?.composants?.[id]?.statut ?? 'inconnu';
+    const composant = etat?.composants?.[id];
+    const statut = composant?.statut ?? 'inconnu';
     const cumul = { ok: 0, total: 0 };
     // Coupures enregistrees, plus celle en cours (premier echec -> derniere verification).
     const coupures = [...(historique?.coupures?.[id] ?? [])];
-    const ouverte = etat?.composants?.[id]?.premierEchec;
+    const ouverte = composant?.premierEchec;
     if (ouverte) coupures.push([ouverte, etat.verifieA ?? new Date(maintenant).toISOString()]);
     const panneParJour = SentroCalcul.pannesParJour(SentroCalcul.pannesComptees(coupures));
     const joursMesures = new Set(coupures.flatMap(([d, f]) => [jourQuebec(new Date(d)), jourQuebec(new Date(f))]));
@@ -154,11 +171,24 @@ function afficherServices(etat, historique) {
           .filter(Boolean).join(' · ');
       return `<span class="barre${e.classe ? ` barre--${e.classe}` : ''}" tabindex="0" data-info="${echapper(info)}"></span>`;
     }).join('');
-    return `<li class="composant">
-      <div class="composant-ligne"><span class="composant-nom">${echapper(nom)}</span><span class="statut statut--${statut}">${echapper(T.statuts[statut] ?? statut)}</span></div>
-      <div class="barres" aria-label="${echapper(T.dispoParJour(nom))}">${barres}</div>
-      <div class="composant-pied"><span>${debutPied(depuis)}</span><span class="dispo">${cumul.total ? T.disponible(pourcent(cumul.ok / cumul.total)) : ''}</span><span>${T.aujourdhui}</span></div>
+    // Temps de reponse mesure a la derniere verification (portail : depuis
+    // l'exterieur ; base : par le portail), seulement quand le service repond.
+    const temps = Number.isFinite(composant?.latenceMs) && (statut === 'operationnel' || statut === 'degrade')
+      ? `<span class="service-temps t3">${echapper(T.tempsReponse(Math.round(composant.latenceMs)))}</span>` : '';
+    return `<li class="service">
+      <div class="service-ligne"><span class="service-nom"><span class="service-titre">${echapper(nom)}</span>${temps}</span><span class="pastille pastille--${statut}">${echapper(T.statuts[statut] ?? statut)}</span></div>
+      <div class="barres" role="img" aria-label="${echapper(T.dispoParJour(nom))}">${barres}</div>
+      <div class="service-pied t3"><span>${debutPied(depuis)}</span><span class="dispo">${cumul.total ? T.disponible(pourcent(cumul.ok / cumul.total)) : ''}</span><span>${T.aujourdhui}</span></div>
     </li>`;
+  };
+  $('groupes').innerHTML = SentroLangue.GROUPES.map(g => {
+    const ids = g.composants.filter(id => !NOUVEAUX.has(id) || mesure(id));
+    if (!ids.length) return '';
+    const titre = g[langue];
+    return `<section class="carte${titre ? '' : ' carte--seule'}">
+      ${titre ? `<h2 class="carte-titre">${echapper(titre)}</h2>` : ''}
+      <ul class="services">${ids.map(ligne).join('')}</ul>
+    </section>`;
   }).join('');
 }
 
@@ -170,7 +200,8 @@ function majHeure() {
 
 function afficherGlobal(etat) {
   const g = etat?.global ?? 'inconnu';
-  $('global').className = `global global--${g}`;
+  $('global').className = `carte global global--${g}`;
+  $('global-icone').setAttribute('d', ICONES[ICONE_GLOBAL[g] ?? 'horloge']);
   $('global-titre').textContent = T.global[g] ?? T.global.inconnu;
   const verif = etat?.verifieA ?? null;
   const nouvelle = derniereVerif !== null && verif !== null && verif !== derniereVerif;
@@ -239,13 +270,17 @@ async function chargerIncidents() {
   };
 }
 
+// Ligne de temps des messages (mises a jour) d'un incident.
+function fil(suivis) {
+  return suivis.length ? `<ul class="fil">${suivis.map(c => `<li><time>${quand(c.a)}</time>${texteIssue(c.texte)}</li>`).join('')}</ul>` : '';
+}
+
 function article(i, etiquette, classe) {
-  return `<article class="incident incident--${classe}">
-      <span class="incident-etiquette">${etiquette}</span>
+  return `<article class="carte incident incident--${classe}">
       <h3>${texteIssue(i.titre)}</h3>
+      <div class="meta"><span class="pastille pastille--${classe}">${etiquette}</span><span class="t3">${T.publie(quand(i.creeA))}</span></div>
       ${i.texte ? `<p>${texteIssue(i.texte)}</p>` : ''}
-      <span class="quand">${T.publie(quand(i.creeA))}</span>
-      ${i.suivis.length ? `<ul>${i.suivis.map(c => `<li><time>${quand(c.a)}</time>${texteIssue(c.texte)}</li>`).join('')}</ul>` : ''}
+      ${fil(i.suivis)}
     </article>`;
 }
 
@@ -283,9 +318,12 @@ async function afficherIncidents() {
     const corrigee = g.map(i => DUREE_GROUPE_CORRIGEE[i.numero]).find(Boolean);
     const durees = corrigee ? T.duree(corrigee) : g.map(i => duree(i.creeA, i.fermeA)).join(T.et);
     return `<li>
-    <button type="button" class="recent-bouton" aria-expanded="false" aria-controls="recent-${n}" data-voir="${T.voir}" data-masquer="${T.masquer}" data-numeros="${g.map(i => i.numero).join(',')}">
-      <span class="titre">${texteIssue(premier.titre)}</span>
-      <span class="quand">${moment} · ${T.resoluEn(durees)}</span>
+    <button type="button" class="recent-bouton" aria-expanded="false" aria-controls="recent-${n}" data-numeros="${g.map(i => i.numero).join(',')}">
+      <span class="recent-texte">
+        <span class="recent-titre">${texteIssue(premier.titre)}</span>
+        <span class="meta"><span class="pastille pastille--resolu">${T.resolu}</span><span class="t3">${moment} · ${T.dureeTotale(durees)}</span></span>
+      </span>
+      ${CHEVRON}
     </button>
     <div class="recent-details" id="recent-${n}" hidden></div>
   </li>`;
@@ -382,7 +420,7 @@ document.addEventListener('click', async e => {
     if (suivis === null) return '';
     return `<div class="recent-message">
       ${i?.texte ? `<p>${texteIssue(i.texte)}</p>` : ''}
-      ${suivis.length ? `<ul>${suivis.map(c => `<li><time>${quand(c.a)}</time>${texteIssue(c.texte)}</li>`).join('')}</ul>` : ''}
+      ${fil(suivis)}
     </div>`;
   }));
   const contenu = blocs.join('');

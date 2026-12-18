@@ -35,6 +35,19 @@ test('noms des services : ceux de verifier.mjs sont reconnus pour la traduction'
   for (const { id, nom } of COMPOSANTS) assert.equal(L.COMPOSANTS[id].fr, nom);
 });
 
+test('groupes de la page : chaque service une seule fois, dans l\'ordre choisi (18 dec. 2026)', () => {
+  const ids = L.GROUPES.flatMap(g => g.composants);
+  assert.deepEqual([...ids].sort(), Object.keys(L.COMPOSANTS).sort());
+  assert.equal(new Set(ids).size, ids.length);
+  assert.deepEqual(L.GROUPES.map(g => g.fr), ['Accès', 'Données', 'Envois', null]);
+  assert.deepEqual(L.GROUPES.find(g => g.id === 'envois').composants, ['courriels', 'notifications', 'notificationsApp', 'textos']);
+});
+
+test('nouveaux services et ancien nom des notifications traduits dans les messages automatiques', () => {
+  assert.equal(L.traduireAuto("Panne : Textos, Notifications de l'app, Notifications web"), 'Outage: Text messages, App notifications, Web notifications');
+  assert.equal(L.traduireAuto('Panne : Courriels, Notifications'), 'Outage: Email, Notifications');
+});
+
 test('messages automatiques traduits : titre, detection, retablissement, aussi en panne, retabli', () => {
   assert.equal(L.traduireAuto('Panne : Portail web, Connexion, Base de données, Tâches planifiées'), 'Outage: Web portal, Sign-in, Database, Scheduled tasks');
   assert.equal(

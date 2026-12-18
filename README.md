@@ -2,6 +2,12 @@
 
 https://status.groupesentro.ca
 
+## Services
+
+Groupes de la page (`langue.js`, `GROUPES`) : Accès (portail, connexion), Données (base, stockage, sauvegardes, test de restauration), Envois (courriels, notifications web, notifications de l'app, textos), puis Tâches planifiées.
+
+Textos et notifications de l'app : mesurés par `/api/statut` du portail (Twilio accepte nos clés ; Apple et Google configurés, aucun envoi refusé récent). Affichés seulement une fois mesurés.
+
 ## Incidents
 
 Issue avec l'étiquette `incident` ou `maintenance`. Les commentaires s'affichent comme mises à jour. Fermer l'issue une fois réglé.

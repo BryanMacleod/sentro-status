@@ -19,13 +19,17 @@ export const COMPOSANTS = [
   { id: 'connexion', nom: 'Connexion' },
   { id: 'base', nom: 'Base de données' },
   { id: 'courriels', nom: 'Courriels' },
-  { id: 'notifications', nom: 'Notifications' },
+  { id: 'notifications', nom: 'Notifications web' },
   { id: 'stockage', nom: 'Stockage des fichiers' },
   { id: 'sauvegardes', nom: 'Sauvegardes' },
   { id: 'restauration', nom: 'Test de restauration' },
   { id: 'taches', nom: 'Tâches planifiées' },
+  // Mesures par /api/statut du portail (18 dec. 2026) : Twilio accepte nos
+  // cles et aucun envoi refuse recent ; idem pour Apple et Google.
+  { id: 'notificationsApp', nom: "Notifications de l'app" },
+  { id: 'textos', nom: 'Textos' },
 ];
-const INTERNES = ['base', 'courriels', 'notifications', 'stockage', 'sauvegardes', 'restauration', 'taches'];
+const INTERNES = ['base', 'courriels', 'notifications', 'stockage', 'sauvegardes', 'restauration', 'taches', 'notificationsApp', 'textos'];
 // Alerte (texto + incident) apres deux verifications en panne de suite :
 // une coupure de quelques secondes vue une seule fois ne merite pas d'alerte.
 const SEUIL_ALERTE = {};
