@@ -131,8 +131,15 @@ function duree(depuisIso, maintenant) {
   return min < 60 ? `${min} min` : `${Math.floor(min / 60)} h ${String(min % 60).padStart(2, '0')}`;
 }
 
+// Fichier absent : valeur par defaut (premier depart). Fichier present mais
+// illisible : erreur, jamais un historique vide publie par-dessus le vrai.
 async function lireJson(nom, defaut) {
-  try { return JSON.parse(await readFile(join(DOSSIER, nom), 'utf8')); } catch { return defaut; }
+  let texte;
+  try { texte = await readFile(join(DOSSIER, nom), 'utf8'); } catch (e) {
+    if (e.code === 'ENOENT') return defaut;
+    throw e;
+  }
+  return JSON.parse(texte);
 }
 
 async function texto(message) {

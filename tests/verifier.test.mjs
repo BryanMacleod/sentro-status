@@ -1,4 +1,4 @@
-// Essais de l'enregistrement des coupures par la verification : node --test tests/
+// Essais de l'enregistrement des coupures par la verification : node --test tests/*.test.mjs
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';

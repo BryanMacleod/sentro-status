@@ -30,12 +30,27 @@ jobs:
         with:
           node-version: '20'
 
+      # Lecture obligatoire de la branche « donnees » : si elle existe et ne se
+      # lit pas, la verification s'arrete sans rien publier (le 16 dec. 2026,
+      # un echec de lecture silencieux a efface 66 jours d'historique).
       - name: Récupérer les données
         run: |
           mkdir -p donnees
-          if git fetch -q --depth=1 origin donnees 2>/dev/null; then
+          rc=0; git ls-remote --exit-code --heads origin donnees > /dev/null || rc=$?
+          if [ "$rc" = 2 ]; then
+            echo "Branche donnees absente : premier depart."
+          elif [ "$rc" = 0 ]; then
+            for essai in 1 2 3; do
+              git fetch -q --depth=1 origin donnees && break
+              [ "$essai" = 3 ] && { echo "::error::Lecture de la branche donnees impossible : rien n'est publie."; exit 1; }
+              sleep $((essai * 5))
+            done
             GIT_INDEX_FILE="$RUNNER_TEMP/index-lecture" git --work-tree=donnees checkout FETCH_HEAD -- .
+            test -s donnees/historique.json || { echo "::error::historique.json absent ou vide sur la branche donnees : rien n'est publie."; exit 1; }
+          else
+            echo "::error::Branche donnees injoignable (code $rc) : rien n'est publie."; exit 1
           fi
+          cp donnees/historique.json "$RUNNER_TEMP/historique-avant.json" 2>/dev/null || true
 
       - name: Vérifier Sentro
         run: node verifier/verifier.mjs
@@ -57,6 +72,7 @@ jobs:
           GIT_COMMITTER_NAME: Sentro Status
           GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
         run: |
+          node verifier/garde.mjs "$RUNNER_TEMP/historique-avant.json" donnees/historique.json
           export GIT_INDEX_FILE="$RUNNER_TEMP/index-ecriture"
           git --work-tree=donnees add -A
           arbre=$(git write-tree)
