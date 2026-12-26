@@ -1,0 +1,75 @@
+{
+ "composants": {
+  "portail": {
+   "statut": "operationnel",
+   "depuis": "2026-12-16T00:20:29.666Z",
+   "pannesConsecutives": 0,
+   "alerte": false,
+   "latenceMs": 331
+  },
+  "connexion": {
+   "statut": "operationnel",
+   "depuis": "2026-12-16T00:20:29.666Z",
+   "pannesConsecutives": 0,
+   "alerte": false
+  },
+  "base": {
+   "statut": "operationnel",
+   "depuis": "2026-12-16T00:20:29.666Z",
+   "pannesConsecutives": 0,
+   "alerte": false,
+   "latenceMs": 7
+  },
+  "courriels": {
+   "statut": "operationnel",
+   "depuis": "2026-12-16T00:20:29.666Z",
+   "pannesConsecutives": 0,
+   "alerte": false
+  },
+  "notifications": {
+   "statut": "operationnel",
+   "depuis": "2026-12-16T00:20:29.666Z",
+   "pannesConsecutives": 0,
+   "alerte": false
+  },
+  "stockage": {
+   "statut": "operationnel",
+   "depuis": "2026-12-16T00:20:29.666Z",
+   "pannesConsecutives": 0,
+   "alerte": false
+  },
+  "sauvegardes": {
+   "statut": "operationnel",
+   "depuis": "2026-12-25T02:40:44.558Z",
+   "pannesConsecutives": 0,
+   "alerte": false
+  },
+  "restauration": {
+   "statut": "operationnel",
+   "depuis": "2026-12-16T00:20:29.666Z",
+   "pannesConsecutives": 0,
+   "alerte": false
+  },
+  "taches": {
+   "statut": "operationnel",
+   "depuis": "2026-12-16T00:20:29.666Z",
+   "pannesConsecutives": 0,
+   "alerte": false
+  },
+  "notificationsApp": {
+   "statut": "operationnel",
+   "depuis": "2026-12-18T18:15:30.764Z",
+   "pannesConsecutives": 0,
+   "alerte": false
+  },
+  "textos": {
+   "statut": "operationnel",
+   "depuis": "2026-12-18T18:15:30.764Z",
+   "pannesConsecutives": 0,
+   "alerte": false
+  }
+ },
+ "incident": null,
+ "global": "operationnel",
+ "verifieA": "2026-12-26T14:45:41.642Z"
+}
